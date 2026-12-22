@@ -7,8 +7,7 @@ class Program
     //    Подсказка: d.DayOfWeek == DayOfWeek.Sunday; даты DateOnly сравниваются через == и <.
     static bool IsStudyDay(DateOnly d)
     {
-        // TODO: напишите решение здесь
-        return false;
+        return d.DayOfWeek != DayOfWeek.Sunday && !Holidays.Days.Contains(d);
     }
 
     // 2) Описание дня: "дд.мм.гггг, <день недели>, <какой день>", где <какой день>:
@@ -18,8 +17,10 @@ class Program
     // Пример: "30.11.2026, пн, учебный день"
     static string Describe(DateOnly d)
     {
-        // TODO: напишите решение здесь
-        return "";
+        string kind = "учебный день";
+        if (Holidays.Days.Contains(d)) kind = "праздник";
+        else if (d.DayOfWeek == DayOfWeek.Sunday) kind = "выходной";
+        return $"{d.ToString("dd.MM.yyyy")}, {DayNames[(int)d.DayOfWeek]}, {kind}";
     }
 
     // 3) Дата через n учебных дней после start (сам start не считается, n >= 1).
@@ -27,16 +28,24 @@ class Program
     //    Подсказка: d.AddDays(1) — следующий день.
     static DateOnly AddStudyDays(DateOnly start, int n)
     {
-        // TODO: напишите решение здесь
-        return start;
+        DateOnly d = start;
+        int passed = 0;
+        while (passed < n)
+        {
+            d = d.AddDays(1);
+            if (IsStudyDay(d)) passed++;
+        }
+        return d;
     }
 
     // 4) Сколько учебных дней с from по to, обе даты включительно. Если from позже to — 0.
     //    Пример: с 24.11.2026 по 30.11.2026 → 6.
     static int CountStudyDays(DateOnly from, DateOnly to)
     {
-        // TODO: напишите решение здесь
-        return 0;
+        int count = 0;
+        for (DateOnly d = from; d <= to; d = d.AddDays(1))
+            if (IsStudyDay(d)) count++;
+        return count;
     }
 
     static void Main(string[] args)
